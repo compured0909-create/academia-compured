@@ -15,14 +15,22 @@ function obtenerSesion() {
   const raw = sessionStorage.getItem("sesionCompured");
   if (!raw) return null;
   try {
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.rol === "Estudiante" && !parsed.id_estudiante && parsed.id) {
+      parsed.id_estudiante = parsed.id;
+    }
+    return parsed;
   } catch (e) {
     return null;
   }
 }
 
 function guardarSesion(sesion) {
-  sessionStorage.setItem("sesionCompured", JSON.stringify(sesion));
+  const copia = sesion ? { ...sesion } : null;
+  if (copia && copia.rol === "Estudiante" && !copia.id_estudiante && copia.id) {
+    copia.id_estudiante = copia.id;
+  }
+  sessionStorage.setItem("sesionCompured", JSON.stringify(copia));
 }
 
 function exigirRol(rolRequerido) {

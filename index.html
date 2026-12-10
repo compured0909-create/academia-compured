@@ -7,131 +7,230 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
-  <title>COMPURED y Compucenter — Portal de Acceso</title>
+  <title>Inicio — COMPURED y Compucenter</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .login-wrapper {
-      min-height: 100vh;
+    .inicio-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .inicio-nav {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 1rem;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      padding: 1.75rem;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.9);
+    .inicio-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem 1.25rem;
+    }
+    .hero-box {
+      background: var(--surface);
       border: 1px solid var(--border);
-    }
-    .login-brand {
-      display: flex;
-      flex-direction: column;
+      border-radius: 16px;
+      padding: 1.75rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
       align-items: center;
-      text-align: center;
-      gap: 0.5rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
     }
-    .login-brand img {
-      width: 72px;
-      height: 72px;
+    .hero-logo {
+      width: 92px;
+      height: 92px;
       object-fit: contain;
     }
-    .login-brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
+    .hero-box h2 {
+      font-size: 1.5rem;
+      color: var(--white);
+      margin-bottom: 0.45rem;
+    }
+    .hero-box p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .grid-inicio {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .lista-cursos {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
       color: var(--white);
     }
-    .login-brand p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--muted);
+    .lista-cursos li::before {
+      content: "• ";
+      color: var(--cyan);
+      font-weight: bold;
     }
-    .whatsapp-contact-box {
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
+    .sesion-banner {
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.25rem;
       display: flex;
-      justify-content: center;
-    }
-    .btn-whatsapp-contacto {
-      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.65rem 1.25rem;
-      border-radius: 10px;
-      background: #16a34a;
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.92rem;
-      text-decoration: none;
-      width: 100%;
-      transition: background 0.2s ease;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
-    .btn-whatsapp-contacto:hover {
-      background: #15803d;
+    .inicio-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding-top: 0.5rem;
+    }
+
+    @media (max-width: 720px) {
+      .hero-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+        padding: 1.25rem;
+      }
+      .hero-actions {
+        justify-content: center;
+        width: 100%;
+      }
+      .hero-actions .btn {
+        flex: 1 1 auto;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="login-wrapper">
-    <div class="card login-card">
-      <div class="login-brand">
-        <img src="logo.png" alt="Logo COMPURED y Compucenter" />
-        <h1>COMPURED &amp; Compucenter</h1>
-        <p>Acceso al sistema académico y administrativo</p>
+
+  <header class="inicio-header">
+    <nav class="inicio-nav">
+      <a href="index.html" class="brand" style="text-decoration:none;color:var(--white);">
+        <img src="logo.png" alt="Logo COMPURED" class="brand-img" />
+        <div>
+          <h1 style="font-size:1rem;">COMPURED &amp; Compucenter</h1>
+          <span style="font-size:0.78rem;color:var(--muted);">Portal Principal</span>
+        </div>
+      </a>
+      <div class="panel-actions">
+        <a href="login.html" class="btn btn-cyan btn-sm">Iniciar Sesión</a>
       </div>
+    </nav>
+  </header>
 
-      <form id="formLogin" onsubmit="iniciarSesionForm(event)">
-        <div class="form-group">
-          <label for="loginUsuario">Código o Usuario</label>
-          <input type="text" id="loginUsuario" placeholder="Ej. DIR-001, DOC-001 o EST-2026-001" required />
-        </div>
-        <div class="form-group">
-          <label for="loginPassword">Contraseña</label>
-          <input type="password" id="loginPassword" placeholder="Ingrese su contraseña" required />
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
-      </form>
-
-      <div class="whatsapp-contact-box">
-        <a
-          href="https://wa.me/50233834646?text=Hola%2C%20deseo%20informaci%C3%B3n%20sobre%20COMPURED%20y%20Compucenter."
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-whatsapp-contacto"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.02c-.24.68-1.4 1.3-1.92 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.82 2.01.89 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
-          </svg>
-          <span>Contáctanos</span>
-        </a>
+  <main class="inicio-main">
+    <div id="bannerSesionActiva" class="sesion-banner oculto">
+      <div>
+        <span class="badge badge-rol">SESIÓN ACTIVA</span>
+        <strong id="lblNombreSesionInicio" style="margin-left:0.35rem;"></strong>
+        <span id="lblRolSesionInicio" style="color:var(--muted);font-size:0.86rem;"></span>
+      </div>
+      <div class="panel-actions">
+        <button type="button" class="btn btn-cyan btn-sm" onclick="entrarPortalActivo()">Ir a mi portal</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
     </div>
-  </div>
 
-  <div id="loader" class="loader oculto"><div class="spinner"></div><p>Validando acceso...</p></div>
+    <section class="hero-box">
+      <img src="logo.png" alt="Logo de COMPURED" class="hero-logo" />
+      <div>
+        <h2>Bienvenido a COMPURED y Compucenter</h2>
+        <p>
+          Plataforma de gestión académica y administrativa para direcciones, docentes y estudiantes.
+          Consulta tu ficha, calificaciones por unidad, solvencia y registro de boletas bancarias.
+        </p>
+        <div class="hero-actions">
+          <a href="login.html" class="btn btn-cyan">Ingresar al Sistema</a>
+          <a href="#sedes-cursos" class="btn btn-outline">Ver Sedes y Cursos</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="sedes-cursos" class="grid-inicio">
+      <div class="card">
+        <h3 style="color:var(--cyan);margin-bottom:0.5rem;">Nuestras Sedes</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0.65rem;">
+          Atención presencial y seguimiento académico en:
+        </p>
+        <ul class="lista-cursos">
+          <li><strong>San Juan Ostuncalco</strong> (Aldea La Victoria y sectores)</li>
+          <li><strong>La Esperanza</strong>, Quetzaltenango</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--cyan);margin-bottom:0.5rem;">Programas y Cursos</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0.35rem;">
+          Formación práctica en computación y tecnología:
+        </p>
+        <ul class="lista-cursos">
+          <li>Mecanografía</li>
+          <li>Técnico Operador de Computadoras</li>
+          <li>Técnico en Diseño Gráfico Computarizado</li>
+          <li>Técnico en Reparación de Computadoras</li>
+          <li>Técnico Programador</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--cyan);margin-bottom:0.5rem;">Acceso por Rol</h3>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0.35rem;">
+          Cada usuario ingresa con su código asignado desde el acceso principal:
+        </p>
+        <ul class="lista-cursos">
+          <li><strong>Dirección:</strong> gestión de ciclos, grupos, pagos, notas y finanzas</li>
+          <li><strong>Docentes:</strong> inscripción, boletas en revisión y calificaciones</li>
+          <li><strong>Estudiantes:</strong> ficha, notas habilitadas y subida de boletas</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="inicio-footer">
+      COMPURED y Compucenter — Sistema de Gestión Académica y Administrativa
+    </footer>
+  </main>
 
   <script src="api.js"></script>
   <script>
-    async function iniciarSesionForm(e) {
-      e.preventDefault();
-      try {
-        const usuario = document.getElementById("loginUsuario").value.trim();
-        const password = document.getElementById("loginPassword").value.trim();
-        const res = await llamarAPI("login", { usuario, password }, false);
-        guardarSesion(res);
-        if (res.rol === "Director") {
-          window.location.href = "director.html";
-        } else if (res.rol === "Docente") {
-          window.location.href = "docente.html";
-        } else {
-          window.location.href = "estudiante.html";
-        }
-      } catch (err) {
-        alert(err.message);
+    function obtenerRutaRol(rol) {
+      if (rol === "Director") return "director.html";
+      if (rol === "Docente") return "docente.html";
+      if (rol === "Estudiante") return "estudiante.html";
+      return "login.html";
+    }
+
+    (function mostrarEstadoSesion() {
+      const sesionActual = obtenerSesion();
+      if (sesionActual && sesionActual.rol) {
+        document.getElementById("bannerSesionActiva").classList.remove("oculto");
+        document.getElementById("lblNombreSesionInicio").textContent = sesionActual.nombre || sesionActual.codigo;
+        document.getElementById("lblRolSesionInicio").textContent = `(${sesionActual.rol} — ${sesionActual.sede || ""})`;
+      }
+    })();
+
+    function entrarPortalActivo() {
+      const sesionActual = obtenerSesion();
+      if (sesionActual && sesionActual.rol) {
+        window.location.href = obtenerRutaRol(sesionActual.rol);
       }
     }
   </script>
