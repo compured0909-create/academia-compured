@@ -304,127 +304,50 @@
       "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
     ];
 
-    if (sesion) cargarDatos();
-
-    function obtenerFechaLocalISO() {
-      const hoy = new Date();
-      const y = hoy.getFullYear();
-      const m = String(hoy.getMonth() + 1).padStart(2, "0");
-      const d = String(hoy.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function esMoraActivaGrupo(grupo) {
-      if (!grupo) return false;
-      const v = String(grupo.mora_activa ?? grupo.moraActiva ?? "").trim().toUpperCase();
-      return v === "SI" || v === "SÍ" || v === "TRUE" || v === "1" || v === "ACTIVA";
-    }
-
-    function obtenerMontoMoraGrupo(grupo) {
-      if (!esMoraActivaGrupo(grupo)) return 0;
-      const n = Number(grupo.monto_mora ?? grupo.montoMora);
-      return Number.isFinite(n) && n > 0 ? n : 20;
-    }
-
-    function calcularMoraParaConceptos(conceptosSel, grupo, cicloEscolar, fechaReferenciaISO) {
-      if (!esMoraActivaGrupo(grupo)) return { moraTotal: 0 };
-      const montoMora = obtenerMontoMoraGrupo(grupo);
-      if (montoMora <= 0) return { moraTotal: 0 };
-
-      const partes = String(fechaReferenciaISO || obtenerFechaLocalISO()).slice(0, 10).split("-");
-      const anioRef = Number(partes[0]);
-      const mesRef = Number(partes[1]);
-      const diaRef = Number(partes[2]);
-      const cicloNum = Number(cicloEscolar);
-
-      if (!cicloNum || anioRef !== cicloNum || diaRef <= 10) {
-        return { moraTotal: 0 };
-      }
-
-      let mesesConMora = 0;
-      conceptosSel.forEach(c => {
-        const idxMes = MESES_ORDEN.indexOf(c);
-        if (idxMes !== -1 && (idxMes + 1) <= mesRef) {
-          mesesConMora++;
+    if (sesion) {
+      if (sesion.ciclo) {
+        const selEst = document.getElementById("selectCicloGlobal");
+        if ([...selEst.options].some(o => o.value === String(sesion.ciclo))) {
+          selEst.value = String(sesion.ciclo);
         }
-      });
-
-      return { moraTotal: Number((mesesConMora * montoMora).toFixed(2)) };
-    }
-
-    function obtenerNombreDocenteAsignado(est, grupo) {
-      if (est && est.docente_nombre) return est.docente_nombre;
-      if (grupo && grupo.docente_nombre) return grupo.docente_nombre;
-      const docentes = (datos.usuarios || []).filter(u => String(u.rol).toLowerCase() === "docente" && String(u.sede) === String(est?.sede || sesion.sede));
-      if (docentes.length) return docentes.map(d => d.nombre_completo).join(" / ");
-      return "el docente encargado de su grupo";
-    }
-
-    function llenarSelectoresHora12(idHora, idMin, idSeg, idAmp) {
-      const selH = document.getElementById(idHora);
-      const selM = document.getElementById(idMin);
-      const selS = document.getElementById(idSeg);
-      const selA = document.getElementById(idAmp);
-      if (!selH || !selM || !selS || !selA) return;
-
-      selH.innerHTML = `<option value="">--</option>` + Array.from({ length: 12 }, (_, idx) => {
-        const val = String(idx + 1).padStart(2, "0");
-        return `<option value="${val}">${val}</option>`;
-      }).join("");
-
-      const opts60 = `<option value="">--</option>` + Array.from({ length: 60 }, (_, idx) => {
-        const val = String(idx).padStart(2, "0");
-        return `<option value="${val}">${val}</option>`;
-      }).join("");
-
-      selM.innerHTML = opts60;
-      selS.innerHTML = opts60;
-      selA.innerHTML = `<option value="">--</option><option value="AM">AM</option><option value="PM">PM</option>`;
-    }
-
-    function establecerHoraActual12(idHora, idMin, idSeg, idAmp) {
-      const ahora = new Date();
-      let h24 = ahora.getHours();
-      const ampm = h24 >= 12 ? "PM" : "AM";
-      let h12 = h24 % 12;
-      if (h12 === 0) h12 = 12;
-      document.getElementById(idHora).value = String(h12).padStart(2, "0");
-      document.getElementById(idMin).value = String(ahora.getMinutes()).padStart(2, "0");
-      document.getElementById(idSeg).value = String(ahora.getSeconds()).padStart(2, "0");
-      document.getElementById(idAmp).value = ampm;
-    }
-
-    function obtenerHora12Seleccionada(idHora, idMin, idSeg, idAmp) {
-      const h = document.getElementById(idHora).value;
-      const m = document.getElementById(idMin).value;
-      const s = document.getElementById(idSeg).value;
-      const amp = document.getElementById(idAmp).value;
-      if (!h || !m || !s || !amp) {
-        throw new Error("Seleccione hora, minutos, segundos y AM/PM en la hora del depósito.");
       }
-      return `${h}:${m}:${s} ${amp}`;
+      cargarDatos(true);
     }
 
-    function cambiarTabEst(id, btn) {
-      ["tabFichaEst", "tabPagosEst", "tabNotasEst"].forEach(t => document.getElementById(t).classList.add("oculto"));
-      ["btnTabFicha", "btnTabPagos", "btnTabNotas"].forEach(b => {
-        const el = document.getElementById(b);
-        el.classList.remove("btn-cyan");
-        el.classList.add("btn-outline");
-      });
-      document.getElementById(id).classList.remove("oculto");
-      btn.classList.remove("btn-outline");
-      btn.classList.add("btn-cyan");
-    }
-
-    async function cargarDatos() {
+    async function cargarDatos(esCargaInicial = false) {
       try {
-        const ciclo = document.getElementById("selectCicloGlobal").value || String(new Date().getFullYear());
+        const sel = document.getElementById("selectCicloGlobal");
+        let ciclo = sel.value || String(new Date().getFullYear());
+
         datos = await llamarAPI("obtenerDashboard", {
           ciclo,
           sedeFiltro: sesion.sede,
           fecha_actual: obtenerFechaLocalISO()
         });
+
+        if (esCargaInicial && Array.isArray(datos.ciclos) && datos.ciclos.length) {
+          const ordenados = [...new Set(datos.ciclos.map(String))].sort();
+          sel.innerHTML = ordenados.map(c => `<option value="${c}">Ciclo ${c}</option>`).join("");
+          const yo = (datos.estudiantes || []).find(e =>
+            String(e.id_estudiante) === String(sesion.id_estudiante) ||
+            String(e.codigo_estudiante) === String(sesion.codigo)
+          );
+          if (!yo) {
+            const candidato = (sesion.ciclo && ordenados.includes(String(sesion.ciclo)))
+              ? String(sesion.ciclo)
+              : (ordenados.includes("2027") ? "2027" : ordenados[ordenados.length - 1]);
+            if (candidato && candidato !== ciclo) {
+              ciclo = candidato;
+              datos = await llamarAPI("obtenerDashboard", {
+                ciclo,
+                sedeFiltro: sesion.sede,
+                fecha_actual: obtenerFechaLocalISO()
+              });
+            }
+          }
+          sel.value = ordenados.includes(ciclo) ? ciclo : ordenados[ordenados.length - 1];
+        }
+
         if (!Array.isArray(datos.pagosGenerales)) datos.pagosGenerales = [];
         renderizarFicha();
         renderizarPagosEst();

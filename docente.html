@@ -946,9 +946,20 @@
       return "Buenas noches";
     }
 
-    function obtenerCicloPorDefectoOrdenador(listaCiclos) {
+    function obtenerCicloPorDefectoOrdenador(listaCiclos, datosRespuesta = null) {
+      const ordenados = (listaCiclos && listaCiclos.length)
+        ? [...new Set(listaCiclos.map(String))].sort()
+        : [String(new Date().getFullYear())];
+
+      if (datosRespuesta) {
+        const ests = datosRespuesta.estudiantes || [];
+        const grps = datosRespuesta.grupos || [];
+        if (ests.length === 0 && grps.length === 0 && ordenados.includes("2027")) {
+          return "2027";
+        }
+      }
+
       const anioOrdenador = String(new Date().getFullYear());
-      const ordenados = [...listaCiclos].sort();
       if (ordenados.includes(anioOrdenador)) return anioOrdenador;
       const anteriores = ordenados.filter(c => c <= anioOrdenador);
       return anteriores.length ? anteriores[anteriores.length - 1] : ordenados[ordenados.length - 1];
@@ -957,7 +968,7 @@
     async function iniciarPortalDocente() {
       const anioOrdenador = String(new Date().getFullYear());
       document.getElementById("selectCicloGlobal").value = anioOrdenador;
-      await cargarDatos();
+      await cargarDatos(true);
       mostrarModalBienvenidaCiclo(datos.ciclos);
     }
 
@@ -1080,14 +1091,29 @@
       document.getElementById("lblCicloTablaEst").textContent = sel.value;
     }
 
-    async function cargarDatos() {
+    async function cargarDatos(esCargaInicial = false) {
       try {
-        const cicloSel = document.getElementById("selectCicloGlobal").value || String(new Date().getFullYear());
+        let cicloSel = document.getElementById("selectCicloGlobal").value || String(new Date().getFullYear());
+
         datos = await llamarAPI("obtenerDashboard", {
           ciclo: cicloSel,
           sedeFiltro: sesion.sede,
           fecha_actual: obtenerFechaLocalISO()
         });
+
+        if (esCargaInicial && (!datos.estudiantes || datos.estudiantes.length === 0) && (!datos.grupos || datos.grupos.length === 0)) {
+          const cicloAlterno = obtenerCicloPorDefectoOrdenador(datos.ciclos, datos);
+          if (cicloAlterno && cicloAlterno !== cicloSel) {
+            cicloSel = cicloAlterno;
+            document.getElementById("selectCicloGlobal").value = cicloSel;
+            datos = await llamarAPI("obtenerDashboard", {
+              ciclo: cicloSel,
+              sedeFiltro: sesion.sede,
+              fecha_actual: obtenerFechaLocalISO()
+            });
+          }
+        }
+
         if (!Array.isArray(datos.pagosGenerales)) datos.pagosGenerales = [];
         sincronizarSelectCiclos(datos.ciclos);
         poblarFiltroGruposEst();
