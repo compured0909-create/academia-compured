@@ -394,18 +394,118 @@
       }
     }
 
+    @page {
+      size: letter portrait;
+      margin: 0.25in;
+    }
+
     @media print {
-      body * { visibility: hidden; }
-      .area-impresion-activa, .area-impresion-activa * { visibility: visible; }
-      .area-impresion-activa {
-        position: fixed;
-        left: 0;
-        top: 0;
+      html, body {
         width: 100%;
-        padding: 0;
-        margin: 0;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
       }
-      .no-print { display: none !important; }
+      body * {
+        visibility: hidden !important;
+      }
+      .area-impresion-activa,
+      .area-impresion-activa * {
+        visibility: visible !important;
+      }
+      .area-impresion-activa {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        z-index: 99999 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      .area-impresion-activa .boleta-oficial {
+        padding: 0.55rem 0.75rem !important;
+        border-radius: 6px !important;
+        border: 1.5px solid #1e3a8a !important;
+        font-size: 0.68rem !important;
+        line-height: 1.15 !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .area-impresion-activa .boleta-header {
+        padding-bottom: 0.3rem !important;
+        margin-bottom: 0.3rem !important;
+        gap: 0.45rem !important;
+      }
+      .area-impresion-activa .boleta-header img {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      .area-impresion-activa .boleta-titulo-centro h2 {
+        font-size: 0.95rem !important;
+      }
+      .area-impresion-activa .boleta-titulo-centro p {
+        font-size: 0.62rem !important;
+        line-height: 1.15 !important;
+      }
+      .area-impresion-activa .boleta-banda {
+        padding: 0.2rem !important;
+        font-size: 0.74rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      .area-impresion-activa .boleta-datos-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.35rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      .area-impresion-activa .boleta-tabla th,
+      .area-impresion-activa .boleta-tabla td {
+        padding: 0.14rem 0.28rem !important;
+        font-size: 0.62rem !important;
+        line-height: 1.15 !important;
+      }
+      .area-impresion-activa .boleta-meses-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0.24rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      .area-impresion-activa .boleta-mes-card {
+        padding: 0.2rem 0.28rem !important;
+        border-radius: 3px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .area-impresion-activa .boleta-mes-card strong {
+        font-size: 0.6rem !important;
+        padding: 0.1rem !important;
+        margin: -0.2rem -0.28rem 0.16rem -0.28rem !important;
+      }
+      .area-impresion-activa .boleta-mes-card span {
+        font-size: 0.58rem !important;
+        margin-top: 0.12rem !important;
+        line-height: 1.12 !important;
+      }
+      .area-impresion-activa .boleta-nota {
+        font-size: 0.58rem !important;
+        line-height: 1.15 !important;
+        padding-top: 0.22rem !important;
+      }
+      .area-impresion-activa .boleta-nota ul {
+        margin: 0.12rem 0 0 0.9rem !important;
+      }
+      .no-print {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -541,6 +641,20 @@
               <tbody id="tbodyBoletasRevision"></tbody>
             </table>
           </div>
+
+          <h4 style="color:#34d399;margin:1.75rem 0 0.6rem;">Pagos y boletas registrados (Regresar a pendiente si hubo error)</h4>
+          <div class="panel-actions" style="margin-bottom:0.65rem;">
+            <input type="text" id="buscadorPagosRegistrados" class="search-input" placeholder="Buscar estudiante, mes o #boleta..." oninput="renderizarPagosRegistrados()" />
+          </div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr><th>Estudiante</th><th>Sede</th><th>Mes / Concepto</th><th>Monto</th><th>No. Depósito</th><th>Fecha y Hora</th><th>Estado</th><th>Revertir</th></tr>
+              </thead>
+              <tbody id="tbodyPagosRegistrados"></tbody>
+            </table>
+          </div>
+
           <h4 style="color:#f87171;margin:1.75rem 0 0.6rem;">Estudiantes activos con pagos pendientes</h4>
           <div class="table-responsive">
             <table class="table">
@@ -578,7 +692,7 @@
           <div class="panel-header">
             <h3>Grupos, Horarios y Tarifas</h3>
             <div class="panel-actions">
-              <button class="btn btn-cyan" onclick="abrirModalPagoGeneral()">+ Agregar Pago Extra / Manual</button>
+              <button class="btn btn-cyan" onclick="abrirModalPagoGeneral()">+ Agregar Pago Extra por Grupo</button>
               <button class="btn btn-primary" onclick="abrirModalGrupo()">+ Crear Grupo</button>
             </div>
           </div>
@@ -668,33 +782,30 @@
     </div>
   </div>
 
-  <!-- MODAL AGREGAR PAGO EXTRA / MANUAL POR GRUPO, SEDE O TODOS -->
+  <!-- MODAL AGREGAR PAGO EXTRA POR GRUPO -->
   <div id="modalPagoGeneral" class="modal oculto">
     <div class="modal-content">
-      <h3 style="color:var(--cyan);margin-bottom:0.4rem;">Agregar Pago Extra / Manual o Material</h3>
+      <h3 style="color:var(--cyan);margin-bottom:0.4rem;">Agregar Pago Extra por Grupo</h3>
       <p style="color:var(--muted);font-size:0.84rem;margin-bottom:1rem;">
-        Registre un manual, material o concepto extra por <strong>grupo específico</strong> (ideal cuando solo ciertos grupos usan manual), para todos o por sede.
+        Agregue un pago extra (como Manual, práctica u otros) exclusivamente para el grupo seleccionado y defina su fecha límite de pago.
       </p>
       <form onsubmit="guardarPagoGeneralForm(event)">
         <div class="form-group">
+          <label>Grupo al que Aplica *</label>
+          <select id="pgGrupo" required></select>
+        </div>
+        <div class="form-group">
           <label>Descripción del Pago Extra *</label>
-          <input type="text" id="pgDesc" placeholder="Ej. Manual de Mecanografía o Material didáctico" required />
+          <input type="text" id="pgDesc" placeholder="Ej. Manual de Mecanografía o Material" required />
         </div>
         <div class="form-group">
           <label>Monto (Q) *</label>
           <input type="number" step="0.01" min="0.01" id="pgMonto" placeholder="Ej. 35.00" required />
         </div>
         <div class="form-group">
-          <label>Aplicar a *</label>
-          <select id="pgAlcance" onchange="alternarSelectorGrupoPagoGeneral()">
-            <option value="GRUPO">Un grupo específico (Manual / Material por grupo)</option>
-            <option value="TODOS">Todos los grupos del ciclo</option>
-            <option value="SEDE">Solo sede seleccionada arriba</option>
-          </select>
-        </div>
-        <div class="form-group" id="boxPgGrupo">
-          <label>Grupo *</label>
-          <select id="pgGrupoSelect"></select>
+          <label>Fecha Límite de Pago (Opcional)</label>
+          <input type="date" id="pgFechaLimite" />
+          <small style="color:var(--muted);font-size:0.78rem;">Antes de esta fecha no aparecerá como deuda vencida; si se deja vacía, aplica desde hoy.</small>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" onclick="cerrarModales()">Cancelar</button>
@@ -702,7 +813,7 @@
         </div>
       </form>
       <hr style="margin:1rem 0;border-color:var(--border);" />
-      <h4 style="color:var(--cyan);font-size:0.9rem;margin-bottom:0.5rem;">Conceptos Extra Activos en el Ciclo</h4>
+      <h4 style="color:var(--cyan);font-size:0.9rem;margin-bottom:0.5rem;">Pagos Extras Activos en el Ciclo</h4>
       <div id="listaPagosGeneralesActivos" style="font-size:0.84rem;"></div>
     </div>
   </div>
@@ -942,6 +1053,11 @@
             <label>Monto de Mora (Q) *</label>
             <input type="number" step="0.01" min="0" id="grpMontoMora" value="20.00" />
           </div>
+          <div class="form-group" style="margin-bottom:0;grid-column:1 / -1;">
+            <label>Solvencia Final del Grupo (Q)</label>
+            <input type="number" step="0.01" min="0" id="grpSolvencia" value="0.00" placeholder="Ej. 50.00" />
+            <small style="color:var(--muted);font-size:0.76rem;">Se configura en el grupo (junto a inscripción y meses) y se cobra al final, sin marcar deuda inmediata.</small>
+          </div>
         </div>
 
         <div class="modal-footer">
@@ -1167,28 +1283,6 @@
 
     if (sesion) iniciarPortalDirector();
 
-    function aNumeroSeguro(val) {
-      if (val === null || val === undefined || val === "") return 0;
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      const limpio = String(val).trim().replace(/[^0-9.,-]/g, "").replace(",", ".");
-      const n = Number(limpio);
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function obtenerMesesRangoGrupo(grupo) {
-      if (!grupo) return [...MESES_ORDEN];
-      const inicio = String(grupo.mes_inicio || grupo.mes_inicio_grupo || "").trim();
-      const fin = String(grupo.mes_fin || grupo.mes_fin_grupo || "").trim();
-      const idxIni = MESES_ORDEN.findIndex(m => m.toLowerCase() === inicio.toLowerCase());
-      const idxFin = MESES_ORDEN.findIndex(m => m.toLowerCase() === fin.toLowerCase());
-      if (idxIni === -1 || idxFin === -1) return [...MESES_ORDEN];
-      if (idxIni <= idxFin) return MESES_ORDEN.slice(idxIni, idxFin + 1);
-      return [
-        ...MESES_ORDEN.slice(idxIni),
-        ...MESES_ORDEN.slice(0, idxFin + 1)
-      ];
-    }
-
     function obtenerFechaLocalISO() {
       const hoy = new Date();
       const y = hoy.getFullYear();
@@ -1206,8 +1300,8 @@
     function obtenerMontoMoraGrupo(grupo) {
       if (!esMoraActivaGrupo(grupo)) return 0;
       const raw = grupo.monto_mora ?? grupo.montoMora;
-      const n = aNumeroSeguro(raw);
-      return n > 0 ? n : 20;
+      const n = Number(raw);
+      return Number.isFinite(n) && n > 0 ? n : 20;
     }
 
     function calcularMoraParaConceptos(conceptosSel, grupo, cicloEscolar, fechaReferenciaISO) {
@@ -1554,6 +1648,7 @@
               <button class="btn btn-cyan btn-sm" onclick='verSoloCredenciales("${e.id_estudiante}")'>🔑 Claves</button>
               <button class="btn btn-outline btn-sm" onclick='editarEstudiante("${e.id_estudiante}")'>Editar</button>
               <button class="btn btn-danger btn-sm" onclick='borrarEstudiante("${e.id_estudiante}", "${e.nombre_completo}")'>Eliminar</button>
+              <button type="button" class="btn btn-cyan btn-sm" style="grid-column:1 / -1;" onclick='enviarWhatsAppEstudiante("${e.id_estudiante}", "Director")'>💬 WhatsApp</button>
             </div>
           </td>
         </tr>`;
@@ -1756,7 +1851,7 @@
           p.numero_boleta || "",
           String(p.fecha_deposito || "").slice(0, 10),
           p.hora_deposito || "",
-          aNumeroSeguro(p.monto).toFixed(2),
+          Number(p.monto || 0).toFixed(2),
           p.mes_correspondiente || "",
           est.codigo_estudiante || p.id_estudiante || "",
           est.nombre_completo || "",
@@ -1788,15 +1883,14 @@
         const tel = String(est.telefono_estudiante || est.telefono_encargado || "").replace(/\D/g, "");
         const fechaTxt = String(p.fecha_deposito || "").slice(0, 10);
         const horaTxt = p.hora_deposito ? `<br><small style="color:var(--cyan);">${p.hora_deposito}</small>` : "";
-        const montoFmt = aNumeroSeguro(p.monto).toFixed(2);
-        const msgAprob = `Hola ${est.nombre_completo || "estudiante"}, tu depósito #${p.numero_boleta} correspondiente a ${p.mes_correspondiente} (Q${montoFmt}) fue APROBADO en COMPURED y Compucenter.`;
+        const msgAprob = `Hola ${est.nombre_completo || "estudiante"}, tu depósito #${p.numero_boleta} correspondiente a ${p.mes_correspondiente} (Q${Number(p.monto).toFixed(2)}) fue APROBADO en COMPURED y Compucenter.`;
         const msgRech = `Hola ${est.nombre_completo || "estudiante"}, te informamos que tu depósito #${p.numero_boleta} correspondiente a ${p.mes_correspondiente} fue RECHAZADO en revisión. Por favor comunícate con dirección o sube nuevamente la boleta correcta.`;
         const waAprob = tel ? `<a href="https://wa.me/502${tel}?text=${encodeURIComponent(msgAprob)}" target="_blank" class="btn btn-outline btn-sm" title="Enviar aviso de aprobación">WA Aprob.</a>` : "";
         const waRech = tel ? `<a href="https://wa.me/502${tel}?text=${encodeURIComponent(msgRech)}" target="_blank" class="btn btn-outline btn-sm" title="Enviar aviso de rechazo">WA Rech.</a>` : "";
 
         return `<tr>
           <td>${est.nombre_completo || p.id_estudiante}</td><td>${p.sede}</td><td>${p.mes_correspondiente}</td>
-          <td>Q${montoFmt}</td><td>#${p.numero_boleta}</td><td>${fechaTxt}${horaTxt}</td>
+          <td>Q${Number(p.monto).toFixed(2)}</td><td>#${p.numero_boleta}</td><td>${fechaTxt}${horaTxt}</td>
           <td>${p.url_comprobante && String(p.url_comprobante).startsWith("http") ? `<a href="${p.url_comprobante}" target="_blank" style="color:var(--cyan);">Ver boleta</a>` : "-"}</td>
           <td>
             <div style="display:flex;flex-wrap:wrap;gap:0.25rem;">
@@ -1808,10 +1902,12 @@
           </td></tr>`;
       }).join("") : `<tr><td colspan="8">No hay boletas en revisión.</td></tr>`;
 
+      renderizarPagosRegistrados();
+
       const ins = datos.estudiantes.filter(e => String(e.estado || "Activo") === "Activo" && e.solvencia.pendientes.length > 0);
       document.getElementById("tbodyInsolventes").innerHTML = ins.length ? ins.map(e => {
         const tel = String(e.telefono_encargado || "").replace(/\D/g, "");
-        const deudaFmt = aNumeroSeguro(e.solvencia.deudaTotal).toFixed(2);
+        const deudaFmt = Number(e.solvencia.deudaTotal || 0).toFixed(2);
         const msg = `Estimado(a) ${e.nombre_encargado}, le saludamos de COMPURED y Compucenter (${e.sede}). El estudiante ${e.nombre_completo} tiene pendiente: ${e.solvencia.pendientes.join(", ")} (Q${deudaFmt}).`;
         return `<tr>
           <td>${e.nombre_completo}</td><td>${e.sede}</td><td>${e.curso}</td>
@@ -1821,6 +1917,58 @@
           <td><a href="https://wa.me/502${tel}?text=${encodeURIComponent(msg)}" target="_blank" class="btn btn-cyan btn-sm">WhatsApp</a></td>
         </tr>`;
       }).join("") : `<tr><td colspan="7">Sin estudiantes insolventes según la fecha actual.</td></tr>`;
+    }
+
+    function renderizarPagosRegistrados() {
+      const tbody = document.getElementById("tbodyPagosRegistrados");
+      if (!tbody) return;
+      const q = (document.getElementById("buscadorPagosRegistrados")?.value || "").toLowerCase().trim();
+
+      const registrados = (datos.pagos || [])
+        .filter(p => String(p.estado_pago || "").trim() !== "Pendiente")
+        .filter(p => {
+          if (!q) return true;
+          const est = datos.estudiantes.find(e => String(e.id_estudiante) === String(p.id_estudiante)) || {};
+          const texto = `${est.nombre_completo || ""} ${est.codigo_estudiante || ""} ${p.mes_correspondiente || ""} ${p.numero_boleta || ""} ${p.sede || ""}`.toLowerCase();
+          return texto.includes(q);
+        })
+        .slice()
+        .reverse();
+
+      tbody.innerHTML = registrados.length ? registrados.map(p => {
+        const est = datos.estudiantes.find(e => String(e.id_estudiante) === String(p.id_estudiante)) || {};
+        const fechaTxt = String(p.fecha_deposito || "").slice(0, 10);
+        const horaTxt = p.hora_deposito ? `<br><small style="color:var(--cyan);">${p.hora_deposito}</small>` : "";
+        const estBadge = p.estado_pago === "Pagado"
+          ? `<span class="badge badge-green">Pagado</span>`
+          : (p.estado_pago === "Rechazado"
+              ? `<span class="badge badge-red">Rechazado</span>`
+              : `<span class="badge badge-rol">${p.estado_pago}</span>`);
+
+        const etiquetaSeguro = String(`${est.nombre_completo || p.id_estudiante} - ${p.mes_correspondiente} (#${p.numero_boleta})`).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+
+        return `<tr>
+          <td>${est.nombre_completo || p.id_estudiante}</td>
+          <td>${p.sede || est.sede || "-"}</td>
+          <td>${p.mes_correspondiente}</td>
+          <td>Q${Number(p.monto || 0).toFixed(2)}</td>
+          <td>#${p.numero_boleta}</td>
+          <td>${fechaTxt}${horaTxt}</td>
+          <td>${estBadge}</td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick='revertirPagoAPendienteDir("${p.id_pago}", "${etiquetaSeguro}")'>↩️ A Pendiente</button>
+          </td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="8">No hay pagos o boletas registrados para mostrar.</td></tr>`;
+    }
+
+    async function revertirPagoAPendienteDir(id_pago, etiqueta) {
+      if (!confirm(`¿Seguro que deseas eliminar/revertir el registro "${etiqueta}" y regresarlo a estado PENDIENTE?`)) return;
+      try {
+        const res = await llamarAPI("revertirPagoAPendiente", { id_pago });
+        alert(typeof res === "string" ? res : (res.mensaje || "El pago regresó a estado PENDIENTE."));
+        cargarDatos();
+      } catch (err) { alert(err.message); }
     }
 
     async function validarBoleta(id_pago, nuevo_estado) {
@@ -1873,16 +2021,14 @@
       refrescarConceptosAdmin();
     }
 
-    function obtenerPagosGeneralesAplicables(est, grupo = null) {
+    function obtenerPagosGeneralesAplicables(est) {
       if (!est || !Array.isArray(datos.pagosGenerales)) return [];
       const cicloActual = String(document.getElementById("selectCicloGlobal").value || est.ciclo_escolar || "");
-      const idGrp = String(est.id_grupo || (grupo && grupo.id_grupo) || "").trim();
       return datos.pagosGenerales.filter(pg => {
         const mismoCiclo = !pg.ciclo_escolar || String(pg.ciclo_escolar) === cicloActual;
         if (!mismoCiclo) return false;
-        const alcance = String(pg.alcance || "TODOS").trim().toUpperCase();
-        if (alcance === "GRUPO") return Boolean(idGrp) && String(pg.id_grupo || "").trim() === idGrp;
-        if (alcance === "SEDE") return String(pg.sede) === String(est.sede);
+        if (pg.id_grupo) return String(pg.id_grupo) === String(est.id_grupo);
+        if (pg.alcance === "SEDE") return String(pg.sede) === String(est.sede);
         return true;
       });
     }
@@ -1891,22 +2037,20 @@
       const idEst = document.getElementById("pagoEstSelect").value;
       const est = datos.estudiantes.find(e => String(e.id_estudiante) === String(idEst));
       const grupo = datos.grupos.find(g => String(g.id_grupo) === String(est?.id_grupo)) || {};
-      const extras = obtenerPagosGeneralesAplicables(est, grupo);
+      const extras = obtenerPagosGeneralesAplicables(est);
 
       const moraInfoEl = document.getElementById("infoMoraGrupoDir");
       if (grupo && grupo.id_grupo) {
-        const rangoTxt = `${grupo.mes_inicio || "Enero"} a ${grupo.mes_fin || "Diciembre"}`;
         if (esMoraActivaGrupo(grupo)) {
-          moraInfoEl.innerHTML = `Período del grupo: <strong>${rangoTxt}</strong> • Mora: <strong style="color:#fbbf24;">Activa (Q${obtenerMontoMoraGrupo(grupo).toFixed(2)} después del día 10 del mes en ciclo ${grupo.ciclo_escolar})</strong>`;
+          moraInfoEl.innerHTML = `Mora del grupo: <strong style="color:#fbbf24;">Activa (Q${obtenerMontoMoraGrupo(grupo).toFixed(2)} después del día 10 del mes en ciclo ${grupo.ciclo_escolar})</strong>`;
         } else {
-          moraInfoEl.innerHTML = `Período del grupo: <strong>${rangoTxt}</strong> • Mora: <strong style="color:var(--muted);">Desactivada</strong>`;
+          moraInfoEl.innerHTML = `Mora del grupo: <strong style="color:var(--muted);">Desactivada</strong>`;
         }
       } else {
         moraInfoEl.innerHTML = "";
       }
 
-      const mesesGrupo = obtenerMesesRangoGrupo(grupo);
-      const todos = ["Inscripción", ...mesesGrupo, ...extras.map(x => x.descripcion)];
+      const todos = [...CONCEPTOS_UNIDADES, ...extras.map(x => x.descripcion), "Solvencia"];
       const cubiertos = datos.pagos
         .filter(p => String(p.id_estudiante) === String(idEst) && ["Pagado", "En revisión"].includes(String(p.estado_pago)))
         .map(p => String(p.mes_correspondiente));
@@ -1914,25 +2058,23 @@
       const pendientes = todos.filter(c => !cubiertos.includes(c));
       const box = document.getElementById("listaConceptosAdmin");
 
-      const mapaPrecios = { Inscripción: aNumeroSeguro(grupo.inscripcion) };
-      const cuotaMes = est && est.cuota_especial !== "" && aNumeroSeguro(est.cuota_especial) > 0
-        ? aNumeroSeguro(est.cuota_especial)
-        : aNumeroSeguro(grupo.mensualidad);
-      mesesGrupo.forEach(m => { mapaPrecios[m] = cuotaMes; });
-      extras.forEach(x => { mapaPrecios[x.descripcion] = aNumeroSeguro(x.monto); });
+      const mapaPrecios = { Inscripción: Number(grupo.inscripcion || 0), Solvencia: Number(grupo.solvencia_final || 0) };
+      const cuotaMes = est && est.cuota_especial !== "" ? Number(est.cuota_especial) : Number(grupo.mensualidad || 0);
+      MESES_ORDEN.forEach(m => { mapaPrecios[m] = cuotaMes; });
+      extras.forEach(x => { mapaPrecios[x.descripcion] = Number(x.monto || 0); });
 
       box.dataset.precios = JSON.stringify(mapaPrecios);
       box.dataset.grupoId = grupo.id_grupo || "";
 
       if (!idEst || !pendientes.length) {
-        box.innerHTML = `<span style="color:#34d399;font-size:0.85rem;">${idEst ? "✓ Sin conceptos pendientes en el período de este grupo." : "Seleccione un estudiante."}</span>`;
+        box.innerHTML = `<span style="color:#34d399;font-size:0.85rem;">${idEst ? "✓ Sin conceptos pendientes en este ciclo." : "Seleccione un estudiante."}</span>`;
         document.getElementById("pagoMonto").value = "0.00";
         evaluarCalculoPagoDir();
         return;
       }
 
       box.innerHTML = pendientes.map((m, i) => {
-        const precioUnit = aNumeroSeguro(mapaPrecios[m]);
+        const precioUnit = Number(mapaPrecios[m] || 0);
         return `
           <label style="display:flex;align-items:center;gap:0.4rem;color:var(--white);font-size:0.82rem;cursor:pointer;">
             <input type="checkbox" class="chk-concepto-adm" value="${m}" ${i === 0 ? "checked" : ""} onchange="calcularMontoAdmin(true)" style="width:auto;" />
@@ -1951,7 +2093,7 @@
 
       const seleccionados = [...document.querySelectorAll(".chk-concepto-adm:checked")].map(c => c.value);
       let base = 0;
-      seleccionados.forEach(c => { base += aNumeroSeguro(precios[c]); });
+      seleccionados.forEach(c => { base += Number(precios[c] || 0); });
       base = Number(base.toFixed(2));
 
       const grupo = datos.grupos.find(g => String(g.id_grupo) === String(box.dataset.grupoId)) || {};
@@ -1983,7 +2125,7 @@
 
       if (base === undefined) {
         base = 0;
-        seleccionados.forEach(c => { base += aNumeroSeguro(precios[c]); });
+        seleccionados.forEach(c => { base += Number(precios[c] || 0); });
         base = Number(base.toFixed(2));
         const grupo = datos.grupos.find(g => String(g.id_grupo) === String(box.dataset.grupoId)) || {};
         const ciclo = document.getElementById("selectCicloGlobal").value;
@@ -1992,10 +2134,10 @@
         totalRequerido = Number((base + moraTotal).toFixed(2));
       }
 
-      const m1 = aNumeroSeguro(document.getElementById("pagoMonto").value);
+      const m1 = Number(document.getElementById("pagoMonto").value || 0);
       const cant = document.getElementById("pagoCantBoletas").value;
       const esSinBoleta = document.getElementById("pagoTipoEntrega").value === "SIN_BOLETA";
-      const m2 = (cant === "2" && !esSinBoleta) ? aNumeroSeguro(document.getElementById("pagoMonto2").value) : 0;
+      const m2 = (cant === "2" && !esSinBoleta) ? Number(document.getElementById("pagoMonto2").value || 0) : 0;
       const ingresado = Number((m1 + m2).toFixed(2));
 
       document.getElementById("calcBaseDir").textContent = `Q${base.toFixed(2)}`;
@@ -2041,13 +2183,13 @@
       const esSinBoleta = document.getElementById("pagoTipoEntrega").value === "SIN_BOLETA";
       const cantBoletas = esSinBoleta ? "1" : document.getElementById("pagoCantBoletas").value;
       const numBoleta1 = String(document.getElementById("pagoNumBoleta").value || "").trim();
-      const monto1 = aNumeroSeguro(document.getElementById("pagoMonto").value);
+      const monto1 = Number(document.getElementById("pagoMonto").value || 0);
 
       if (!esSinBoleta) {
         if (!validarNumeroBoletaMin8(numBoleta1)) return;
         if (cantBoletas === "2") {
           const numBoleta2 = String(document.getElementById("pagoNumBoleta2").value || "").trim();
-          const monto2 = aNumeroSeguro(document.getElementById("pagoMonto2").value);
+          const monto2 = Number(document.getElementById("pagoMonto2").value || 0);
           if (!validarNumeroBoletaMin8(numBoleta2)) return;
           if (monto2 <= 0) {
             alert("Pago incompleto: Ingrese un monto válido para la segunda boleta.");
@@ -2079,7 +2221,7 @@
         if (cantBoletas === "2" && !esSinBoleta) {
           boletasPayload.push({
             numero_boleta: String(document.getElementById("pagoNumBoleta2").value || "").trim(),
-            monto: aNumeroSeguro(document.getElementById("pagoMonto2").value),
+            monto: Number(document.getElementById("pagoMonto2").value || 0),
             archivoBase64: archivoBase64_2,
             nombreArchivo: nombreArchivo2
           });
@@ -2130,7 +2272,7 @@
 
       document.getElementById("tbodyNotas").innerHTML = lista.map(est => {
         const n = datos.notas.find(x => x.id_estudiante === est.id_estudiante) || {};
-        const p = aNumeroSeguro(n.promedio);
+        const p = Number(n.promedio || 0);
         const cls = p >= 60 ? "nota-aprobada" : "nota-reprobada";
         return `<tr>
           <td>${est.codigo_estudiante}</td><td>${est.nombre_completo}</td><td><small>${est.nombre_grupo}</small></td>
@@ -2159,16 +2301,18 @@
       const boxPg = document.getElementById("boxPagosGeneralesResumen");
       if (boxPg) {
         if (datos.pagosGenerales && datos.pagosGenerales.length) {
-          boxPg.innerHTML = `<strong style="color:var(--cyan);">Pagos extra / manuales activos:</strong> ` +
+          boxPg.innerHTML = `<strong style="color:var(--cyan);">Pagos extra activos en el ciclo:</strong> ` +
             datos.pagosGenerales.map(pg => {
-              const alc = String(pg.alcance || "TODOS").toUpperCase();
-              const destino = alc === "GRUPO"
-                ? `Grupo: ${pg.nombre_grupo || pg.id_grupo}`
-                : (alc === "SEDE" ? `Sede: ${pg.sede}` : "Todos los grupos");
-              return `<span class="badge badge-rol" style="margin-right:0.35rem;margin-bottom:0.2rem;">${pg.descripcion} (Q${aNumeroSeguro(pg.monto).toFixed(2)}) — ${destino}</span>`;
+              const descEsc = String(pg.descripcion || "").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+              return `
+                <span class="badge badge-rol" style="margin-right:0.35rem;margin-bottom:0.25rem;display:inline-flex;align-items:center;gap:0.35rem;">
+                  <span>${pg.descripcion} (Q${Number(pg.monto || 0).toFixed(2)})</span>
+                  <button type="button" class="btn btn-danger btn-sm" style="padding:0.05rem 0.35rem;font-size:0.7rem;" onclick='borrarPagoExtra("${pg.id_pago_general}", "${descEsc}")' title="Eliminar pago extra">✕</button>
+                </span>
+              `;
             }).join("");
         } else {
-          boxPg.innerHTML = `<span style="color:var(--muted);">Sin pagos extra registrados en este ciclo. Use <strong>+ Agregar Pago Extra / Manual</strong> para asignar manuales o materiales a un grupo específico, sede o todos.</span>`;
+          boxPg.innerHTML = `<span style="color:var(--muted);">Sin pagos extra agregados en este ciclo. Use <strong>+ Agregar Pago Extra por Grupo</strong> si desea añadir un manual o material.</span>`;
         }
       }
 
@@ -2177,7 +2321,7 @@
         const solventes = alumnosGrupo.filter(e => e.solvencia.solvente).length;
         const recaudado = datos.pagos
           .filter(p => p.estado_pago === "Pagado" && alumnosGrupo.some(a => String(a.id_estudiante) === String(p.id_estudiante)))
-          .reduce((acc, p) => acc + aNumeroSeguro(p.monto), 0);
+          .reduce((acc, p) => acc + Number(p.monto || 0), 0);
 
         const moraActiva = esMoraActivaGrupo(g);
         const montoMora = obtenerMontoMoraGrupo(g).toFixed(2);
@@ -2195,7 +2339,7 @@
             <span class="badge badge-green">${solventes} solventes</span><br>
             <small style="color:var(--cyan);">Recaudado: Q${recaudado.toFixed(2)}</small>
           </td>
-          <td>Insc: Q${aNumeroSeguro(g.inscripcion).toFixed(2)}<br><small>Mens: Q${aNumeroSeguro(g.mensualidad).toFixed(2)}</small></td>
+          <td>Insc: Q${Number(g.inscripcion).toFixed(2)}<br><small>Mens: Q${Number(g.mensualidad).toFixed(2)} • Solv: Q${Number(g.solvencia_final || 0).toFixed(2)}</small></td>
           <td>${g.mes_inicio} a ${g.mes_fin}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-cyan btn-sm" onclick='descargarListadoGrupo("${g.id_grupo}")'>📥 Listado</button>
@@ -2223,12 +2367,14 @@
         document.getElementById("grpInscripcion").value = g.inscripcion; document.getElementById("grpMensualidad").value = g.mensualidad;
         document.getElementById("grpMesInicio").value = g.mes_inicio; document.getElementById("grpMesFin").value = g.mes_fin;
         document.getElementById("grpMoraActiva").value = esMoraActivaGrupo(g) ? "SI" : "NO";
-        document.getElementById("grpMontoMora").value = aNumeroSeguro(g.monto_mora ?? g.montoMora ?? 20).toFixed(2);
+        document.getElementById("grpMontoMora").value = Number(g.monto_mora ?? g.montoMora ?? 20).toFixed(2);
+        document.getElementById("grpSolvencia").value = Number(g.solvencia_final ?? g.monto_solvencia ?? 0).toFixed(2);
       } else {
         document.getElementById("grpId").value = "";
         document.querySelector("#modalGrupo form").reset();
         document.getElementById("grpMoraActiva").value = "NO";
         document.getElementById("grpMontoMora").value = "20.00";
+        document.getElementById("grpSolvencia").value = "0.00";
       }
       alternarCampoMontoMora();
     }
@@ -2238,7 +2384,7 @@
     async function guardarGrupoForm(e) {
       e.preventDefault();
       const moraActiva = document.getElementById("grpMoraActiva").value;
-      const montoMora = moraActiva === "SI" ? aNumeroSeguro(document.getElementById("grpMontoMora").value || 20) : 0;
+      const montoMora = moraActiva === "SI" ? Number(document.getElementById("grpMontoMora").value || 20) : 0;
       try {
         alert(await llamarAPI("guardarGrupo", {
           id_grupo: document.getElementById("grpId").value, ciclo_escolar: document.getElementById("selectCicloGlobal").value,
@@ -2248,75 +2394,81 @@
           mensualidad: document.getElementById("grpMensualidad").value, mes_inicio: document.getElementById("grpMesInicio").value,
           mes_fin: document.getElementById("grpMesFin").value,
           mora_activa: moraActiva,
-          monto_mora: montoMora
+          monto_mora: montoMora,
+          solvencia_final: Number(document.getElementById("grpSolvencia").value || 0)
         }));
         cerrarModales(); cargarDatos();
       } catch (err) { alert(err.message); }
     }
 
-    function alternarSelectorGrupoPagoGeneral() {
-      const alcance = document.getElementById("pgAlcance").value;
-      document.getElementById("boxPgGrupo").classList.toggle("oculto", alcance !== "GRUPO");
+    function pintarListaPagosExtrasModal() {
+      const listaEl = document.getElementById("listaPagosGeneralesActivos");
+      if (!listaEl) return;
+      if (datos.pagosGenerales && datos.pagosGenerales.length) {
+        listaEl.innerHTML = datos.pagosGenerales.map(pg => {
+          const grpObj = datos.grupos.find(g => String(g.id_grupo) === String(pg.id_grupo));
+          const nomGrp = grpObj ? `${grpObj.curso} - ${grpObj.nombre_grupo}` : (pg.sede || "Grupo");
+          const limTxt = pg.fecha_limite ? ` • Límite: ${String(pg.fecha_limite).slice(0, 10)}` : "";
+          const descEsc = String(pg.descripcion || "").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+          return `
+          <div style="padding:0.4rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <span><strong>${pg.descripcion}</strong> <small style="color:var(--muted);">(${nomGrp}${limTxt})</small></span>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <strong style="color:var(--cyan);">Q${Number(pg.monto || 0).toFixed(2)}</strong>
+              <button type="button" class="btn btn-danger btn-sm" onclick='borrarPagoExtra("${pg.id_pago_general}", "${descEsc}")'>Eliminar</button>
+            </div>
+          </div>`;
+        }).join("");
+      } else {
+        listaEl.innerHTML = `<span style="color:var(--muted);">Aún no hay pagos extras registrados por grupo.</span>`;
+      }
     }
 
     function abrirModalPagoGeneral() {
       document.querySelector("#modalPagoGeneral form").reset();
-      const selGrp = document.getElementById("pgGrupoSelect");
+      const selGrp = document.getElementById("pgGrupo");
       selGrp.innerHTML = datos.grupos.length
-        ? datos.grupos.map(g => `<option value="${g.id_grupo}" data-nombre="${g.curso} - ${g.nombre_grupo}">${g.curso} - ${g.nombre_grupo} (${g.sede})</option>`).join("")
+        ? datos.grupos.map(g => `<option value="${g.id_grupo}" data-sede="${g.sede}">${g.curso} - ${g.nombre_grupo} (${g.sede})</option>`).join("")
         : `<option value="">Sin grupos en este ciclo</option>`;
-      document.getElementById("pgAlcance").value = "GRUPO";
-      alternarSelectorGrupoPagoGeneral();
 
-      const listaEl = document.getElementById("listaPagosGeneralesActivos");
-      if (datos.pagosGenerales && datos.pagosGenerales.length) {
-        listaEl.innerHTML = datos.pagosGenerales.map(pg => {
-          const alc = String(pg.alcance || "TODOS").toUpperCase();
-          const destino = alc === "GRUPO"
-            ? `Grupo: ${pg.nombre_grupo || pg.id_grupo}`
-            : (alc === "SEDE" ? `Sede: ${pg.sede}` : "Todos los grupos");
-          return `
-            <div style="padding:0.35rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
-              <span><strong>${pg.descripcion}</strong> <small style="color:var(--muted);">(${destino})</small></span>
-              <strong style="color:var(--cyan);">Q${aNumeroSeguro(pg.monto).toFixed(2)}</strong>
-            </div>
-          `;
-        }).join("");
-      } else {
-        listaEl.innerHTML = `<span style="color:var(--muted);">Aún no hay conceptos extra registrados.</span>`;
-      }
+      pintarListaPagosExtrasModal();
       document.getElementById("modalPagoGeneral").classList.remove("oculto");
+    }
+
+    async function borrarPagoExtra(id_pago_general, descripcion) {
+      if (!confirm(`¿Seguro que deseas eliminar el pago extra "${descripcion}"?`)) return;
+      try {
+        const res = await llamarAPI("eliminarPagoExtra", { id_pago_general });
+        alert(typeof res === "string" ? res : (res.mensaje || "Pago extra eliminado correctamente."));
+        await cargarDatos();
+        pintarListaPagosExtrasModal();
+      } catch (err) { alert(err.message); }
     }
 
     async function guardarPagoGeneralForm(e) {
       e.preventDefault();
-      const desc = document.getElementById("pgDesc").value.trim();
-      const monto = aNumeroSeguro(document.getElementById("pgMonto").value);
-      const alcance = document.getElementById("pgAlcance").value;
-      const ciclo = document.getElementById("selectCicloGlobal").value;
-      const sedeFiltro = document.getElementById("filtroSedeDirector").value;
-      const selGrp = document.getElementById("pgGrupoSelect");
+      const selGrp = document.getElementById("pgGrupo");
       const idGrupo = selGrp.value;
-      const nombreGrupo = selGrp.selectedIndex >= 0 ? (selGrp.options[selGrp.selectedIndex].dataset.nombre || "") : "";
-      const grupoObj = datos.grupos.find(g => String(g.id_grupo) === String(idGrupo));
-      const sede = alcance === "GRUPO"
-        ? (grupoObj?.sede || (sedeFiltro !== "TODAS" ? sedeFiltro : "TODAS"))
-        : (alcance === "SEDE" && sedeFiltro !== "TODAS" ? sedeFiltro : "TODAS");
+      const desc = document.getElementById("pgDesc").value.trim();
+      const monto = Number(document.getElementById("pgMonto").value || 0);
+      const fechaLimite = document.getElementById("pgFechaLimite").value || "";
+      const ciclo = document.getElementById("selectCicloGlobal").value;
+      const sede = selGrp.options[selGrp.selectedIndex]?.dataset.sede || "TODAS";
 
+      if (!idGrupo) return alert("Seleccione un grupo.");
       if (!desc || monto <= 0) return alert("Ingrese descripción y monto mayor a Q0.00.");
-      if (alcance === "GRUPO" && !idGrupo) return alert("Seleccione un grupo válido.");
 
       try {
         await llamarAPI("guardarPagoGeneral", {
           ciclo_escolar: ciclo,
           descripcion: desc,
           monto,
-          alcance,
+          alcance: "GRUPO",
           id_grupo: idGrupo,
-          nombre_grupo: nombreGrupo,
+          fecha_limite: fechaLimite,
           sede
         });
-        alert("Concepto extra guardado correctamente.");
+        alert("Pago extra guardado para el grupo.");
         cerrarModales();
         cargarDatos();
       } catch (err) { alert(err.message); }
@@ -2404,21 +2556,21 @@
       const sedeFin = document.getElementById("filtroFinanzasSede").value;
       const grpFin = selGrp.value;
 
-      const pagosAprobados = (datos.pagos || []).filter(p => {
-        if (String(p.estado_pago || "").trim() !== "Pagado") return false;
+      const pagosAprobados = datos.pagos.filter(p => {
+        if (p.estado_pago !== "Pagado") return false;
         const est = datos.estudiantes.find(e => String(e.id_estudiante) === String(p.id_estudiante));
-        const coincideSede = sedeFin === "TODAS" || String(p.sede || "").trim() === sedeFin;
+        const coincideSede = sedeFin === "TODAS" || String(p.sede) === sedeFin;
         const coincideGrupo = grpFin === "TODOS" || (est && String(est.id_grupo) === grpFin);
         return coincideSede && coincideGrupo;
       });
 
-      const gastosFiltrados = (datos.gastos || []).filter(g => {
-        const coincideSede = sedeFin === "TODAS" || String(g.sede || "").trim() === sedeFin;
+      const gastosFiltrados = datos.gastos.filter(g => {
+        const coincideSede = sedeFin === "TODAS" || String(g.sede) === sedeFin;
         return coincideSede && grpFin === "TODOS";
       });
 
-      const ing = pagosAprobados.reduce((a, b) => a + aNumeroSeguro(b.monto), 0);
-      const gas = gastosFiltrados.reduce((a, b) => a + aNumeroSeguro(b.monto), 0);
+      const ing = pagosAprobados.reduce((a, b) => a + Number(b.monto || 0), 0);
+      const gas = gastosFiltrados.reduce((a, b) => a + Number(b.monto || 0), 0);
       const bal = ing - gas;
 
       document.getElementById("finIngresos").textContent = `Q${ing.toFixed(2)}`;
@@ -2427,12 +2579,8 @@
 
       const sedesBase = ["San Juan Ostuncalco", "La Esperanza", "General"];
       document.getElementById("tbodyDesgloseSede").innerHTML = sedesBase.map(s => {
-        const ingS = (datos.pagos || [])
-          .filter(p => String(p.estado_pago || "").trim() === "Pagado" && String(p.sede || "").trim() === s)
-          .reduce((a, b) => a + aNumeroSeguro(b.monto), 0);
-        const gasS = (datos.gastos || [])
-          .filter(g => String(g.sede || "").trim() === s)
-          .reduce((a, b) => a + aNumeroSeguro(b.monto), 0);
+        const ingS = datos.pagos.filter(p => p.estado_pago === "Pagado" && String(p.sede) === s).reduce((a, b) => a + Number(b.monto || 0), 0);
+        const gasS = datos.gastos.filter(g => String(g.sede) === s).reduce((a, b) => a + Number(b.monto || 0), 0);
         const balS = ingS - gasS;
         return `<tr>
           <td><strong>${s}</strong></td>
@@ -2445,9 +2593,9 @@
       document.getElementById("tbodyGastos").innerHTML = gastosFiltrados.length
         ? gastosFiltrados.map(g => `
           <tr>
-            <td>${String(g.fecha_gasto || "").slice(0,10)}</td><td>${g.sede || ""}</td><td>${g.categoria || ""}</td>
-            <td>${g.descripcion || ""}</td><td>${g.numero_referencia || ""}</td>
-            <td class="nota-reprobada">Q${aNumeroSeguro(g.monto).toFixed(2)}</td>
+            <td>${String(g.fecha_gasto).slice(0,10)}</td><td>${g.sede}</td><td>${g.categoria}</td>
+            <td>${g.descripcion}</td><td>${g.numero_referencia}</td>
+            <td class="nota-reprobada">Q${Number(g.monto).toFixed(2)}</td>
             <td><button class="btn btn-danger btn-sm" onclick='borrarGasto("${g.id_gasto}")'>Eliminar</button></td>
           </tr>`).join("")
         : `<tr><td colspan="7">No hay gastos registrados con este filtro.</td></tr>`;
@@ -2488,7 +2636,7 @@
 
     function abrirModalGastosFijos() {
       document.getElementById("tbodyGastosFijos").innerHTML = (datos.gastosFijos || []).length
-        ? datos.gastosFijos.map(f => `<tr><td>${f.sede}</td><td>${f.categoria}</td><td>${f.descripcion}</td><td class="nota-reprobada">Q${aNumeroSeguro(f.monto).toFixed(2)}</td></tr>`).join("")
+        ? datos.gastosFijos.map(f => `<tr><td>${f.sede}</td><td>${f.categoria}</td><td>${f.descripcion}</td><td class="nota-reprobada">Q${Number(f.monto).toFixed(2)}</td></tr>`).join("")
         : `<tr><td colspan="4">Aún no hay gastos fijos configurados.</td></tr>`;
       document.getElementById("modalGastosFijos").classList.remove("oculto");
     }
@@ -2519,13 +2667,36 @@
     }
 
     function renderizarBitacora() {
-      document.getElementById("tbodyBitacora").innerHTML = (datos.bitacora || []).map(b => {
-        const rawFecha = b.fecha_hora;
-        const fObj = rawFecha instanceof Date ? rawFecha : new Date(String(rawFecha || ""));
-        const fechaTxt = !isNaN(fObj.getTime()) ? fObj.toLocaleString() : String(rawFecha || "");
-        return `
-        <tr><td>${fechaTxt}</td><td>${b.usuario || ""}</td><td>${b.rol || ""}</td><td>${b.sede || ""}</td><td><strong style="color:var(--cyan);">${b.accion || ""}</strong></td><td>${b.detalle || ""}</td></tr>`;
-      }).join("");
+      document.getElementById("tbodyBitacora").innerHTML = datos.bitacora.map(b => `
+        <tr><td>${new Date(b.fecha_hora).toLocaleString()}</td><td>${b.usuario}</td><td>${b.rol}</td><td>${b.sede}</td><td><strong style="color:var(--cyan);">${b.accion}</strong></td><td>${b.detalle}</td></tr>`).join("");
+    }
+
+    function enviarWhatsAppEstudiante(idEstudiante, rolRemitente = "Director") {
+      const est = (datos.estudiantes || []).find(e => String(e.id_estudiante) === String(idEstudiante));
+      if (!est) {
+        alert("No se encontró la información del estudiante.");
+        return;
+      }
+
+      const telRaw = est.telefono_encargado || est.telefono_estudiante || "";
+      const telLimpio = String(telRaw).replace(/\D/g, "");
+      if (!telLimpio) {
+        alert("Este estudiante no tiene un número de teléfono registrado.");
+        return;
+      }
+
+      const telConCodigo = telLimpio.startsWith("502") && telLimpio.length > 8
+        ? telLimpio
+        : `502${telLimpio}`;
+
+      const nombreRemitente = (sesion && (sesion.nombre || sesion.usuario))
+        ? (sesion.nombre || sesion.usuario)
+        : (rolRemitente === "Director" ? "Dirección" : "Docente");
+
+      const sedeTxt = est.sede ? `sede ${est.sede}` : "la academia";
+      const mensaje = `Buenos días ${est.nombre_completo}, le saluda ${nombreRemitente}, ${rolRemitente.toLowerCase()} de la academia COMPURED y Compucenter (${sedeTxt}), con el motivo de dar seguimiento académico y administrativo.`;
+
+      window.open(`https://wa.me/${telConCodigo}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener");
     }
   </script>
 </body>

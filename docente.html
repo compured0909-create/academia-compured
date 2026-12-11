@@ -392,18 +392,118 @@
       }
     }
 
+    @page {
+      size: letter portrait;
+      margin: 0.25in;
+    }
+
     @media print {
-      body * { visibility: hidden; }
-      .area-impresion-activa, .area-impresion-activa * { visibility: visible; }
-      .area-impresion-activa {
-        position: fixed;
-        left: 0;
-        top: 0;
+      html, body {
         width: 100%;
-        padding: 0;
-        margin: 0;
+        height: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
       }
-      .no-print { display: none !important; }
+      body * {
+        visibility: hidden !important;
+      }
+      .area-impresion-activa,
+      .area-impresion-activa * {
+        visibility: visible !important;
+      }
+      .area-impresion-activa {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        z-index: 99999 !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      .area-impresion-activa .boleta-oficial {
+        padding: 0.55rem 0.75rem !important;
+        border-radius: 6px !important;
+        border: 1.5px solid #1e3a8a !important;
+        font-size: 0.68rem !important;
+        line-height: 1.15 !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .area-impresion-activa .boleta-header {
+        padding-bottom: 0.3rem !important;
+        margin-bottom: 0.3rem !important;
+        gap: 0.45rem !important;
+      }
+      .area-impresion-activa .boleta-header img {
+        width: 44px !important;
+        height: 44px !important;
+      }
+      .area-impresion-activa .boleta-titulo-centro h2 {
+        font-size: 0.95rem !important;
+      }
+      .area-impresion-activa .boleta-titulo-centro p {
+        font-size: 0.62rem !important;
+        line-height: 1.15 !important;
+      }
+      .area-impresion-activa .boleta-banda {
+        padding: 0.2rem !important;
+        font-size: 0.74rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      .area-impresion-activa .boleta-datos-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.35rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      .area-impresion-activa .boleta-tabla th,
+      .area-impresion-activa .boleta-tabla td {
+        padding: 0.14rem 0.28rem !important;
+        font-size: 0.62rem !important;
+        line-height: 1.15 !important;
+      }
+      .area-impresion-activa .boleta-meses-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 0.24rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      .area-impresion-activa .boleta-mes-card {
+        padding: 0.2rem 0.28rem !important;
+        border-radius: 3px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .area-impresion-activa .boleta-mes-card strong {
+        font-size: 0.6rem !important;
+        padding: 0.1rem !important;
+        margin: -0.2rem -0.28rem 0.16rem -0.28rem !important;
+      }
+      .area-impresion-activa .boleta-mes-card span {
+        font-size: 0.58rem !important;
+        margin-top: 0.12rem !important;
+        line-height: 1.12 !important;
+      }
+      .area-impresion-activa .boleta-nota {
+        font-size: 0.58rem !important;
+        line-height: 1.15 !important;
+        padding-top: 0.22rem !important;
+      }
+      .area-impresion-activa .boleta-nota ul {
+        margin: 0.12rem 0 0 0.9rem !important;
+      }
+      .no-print {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -884,28 +984,6 @@
 
     if (sesion) iniciarPortalDocente();
 
-    function aNumeroSeguro(val) {
-      if (val === null || val === undefined || val === "") return 0;
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      const limpio = String(val).trim().replace(/[^0-9.,-]/g, "").replace(",", ".");
-      const n = Number(limpio);
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function obtenerMesesRangoGrupo(grupo) {
-      if (!grupo) return [...MESES_ORDEN];
-      const inicio = String(grupo.mes_inicio || grupo.mes_inicio_grupo || "").trim();
-      const fin = String(grupo.mes_fin || grupo.mes_fin_grupo || "").trim();
-      const idxIni = MESES_ORDEN.findIndex(m => m.toLowerCase() === inicio.toLowerCase());
-      const idxFin = MESES_ORDEN.findIndex(m => m.toLowerCase() === fin.toLowerCase());
-      if (idxIni === -1 || idxFin === -1) return [...MESES_ORDEN];
-      if (idxIni <= idxFin) return MESES_ORDEN.slice(idxIni, idxFin + 1);
-      return [
-        ...MESES_ORDEN.slice(idxIni),
-        ...MESES_ORDEN.slice(0, idxFin + 1)
-      ];
-    }
-
     function obtenerFechaLocalISO() {
       const hoy = new Date();
       const y = hoy.getFullYear();
@@ -922,8 +1000,8 @@
 
     function obtenerMontoMoraGrupo(grupo) {
       if (!esMoraActivaGrupo(grupo)) return 0;
-      const n = aNumeroSeguro(grupo.monto_mora ?? grupo.montoMora);
-      return n > 0 ? n : 20;
+      const n = Number(grupo.monto_mora ?? grupo.montoMora);
+      return Number.isFinite(n) && n > 0 ? n : 20;
     }
 
     function calcularMoraParaConceptos(conceptosSel, grupo, cicloEscolar, fechaReferenciaISO) {
@@ -1195,6 +1273,7 @@
               <button class="btn btn-outline btn-sm" onclick='verCredencialesExistentes("${e.id_estudiante}")'>Boleta</button>
               <button class="btn btn-cyan btn-sm" onclick='verSoloCredenciales("${e.id_estudiante}")'>🔑 Claves</button>
               <button class="btn btn-outline btn-sm" onclick='editarEstudiante("${e.id_estudiante}")'>Editar</button>
+              <button type="button" class="btn btn-cyan btn-sm" onclick='enviarWhatsAppEstudiante("${e.id_estudiante}", "Docente")'>💬 WhatsApp</button>
             </div>
           </td>
         </tr>`;
@@ -1373,7 +1452,7 @@
         const horaTxt = p.hora_deposito ? `<br><small style="color:var(--cyan);">${p.hora_deposito}</small>` : "";
         return `<tr>
           <td>${est.nombre_completo || p.id_estudiante}</td><td>${p.mes_correspondiente}</td>
-          <td>Q${aNumeroSeguro(p.monto).toFixed(2)}</td><td>#${p.numero_boleta}</td><td>${fechaTxt}${horaTxt}</td>
+          <td>Q${Number(p.monto).toFixed(2)}</td><td>#${p.numero_boleta}</td><td>${fechaTxt}${horaTxt}</td>
           <td>${p.url_comprobante && String(p.url_comprobante).startsWith("http") ? `<a href="${p.url_comprobante}" target="_blank" style="color:var(--cyan);">Ver boleta</a>` : "-"}</td>
           <td><span class="badge badge-rol">${p.estado_pago}</span></td></tr>`;
       }).join("") : `<tr><td colspan="7">Sin boletas en revisión.</td></tr>`;
@@ -1381,7 +1460,7 @@
       const ins = datos.estudiantes.filter(e => String(e.estado || "Activo") === "Activo" && e.solvencia.pendientes.length > 0);
       document.getElementById("tbodyInsolventes").innerHTML = ins.length ? ins.map(e => {
         const tel = String(e.telefono_encargado || "").replace(/\D/g, "");
-        const deudaFmt = aNumeroSeguro(e.solvencia.deudaTotal).toFixed(2);
+        const deudaFmt = Number(e.solvencia.deudaTotal || 0).toFixed(2);
         const msg = `Estimado(a) ${e.nombre_encargado}, le saludamos de COMPURED y Compucenter (${e.sede}). El estudiante ${e.nombre_completo} tiene pendiente: ${e.solvencia.pendientes.join(", ")} (Q${deudaFmt}).`;
         return `<tr>
           <td>${e.nombre_completo}</td><td>${e.curso}</td>
@@ -1420,16 +1499,14 @@
       refrescarConceptosDocente();
     }
 
-    function obtenerPagosGeneralesAplicables(est, grupo = null) {
+    function obtenerPagosGeneralesAplicables(est) {
       if (!est || !Array.isArray(datos.pagosGenerales)) return [];
       const cicloActual = String(document.getElementById("selectCicloGlobal").value || est.ciclo_escolar || "");
-      const idGrp = String(est.id_grupo || (grupo && grupo.id_grupo) || "").trim();
       return datos.pagosGenerales.filter(pg => {
         const mismoCiclo = !pg.ciclo_escolar || String(pg.ciclo_escolar) === cicloActual;
         if (!mismoCiclo) return false;
-        const alcance = String(pg.alcance || "TODOS").trim().toUpperCase();
-        if (alcance === "GRUPO") return Boolean(idGrp) && String(pg.id_grupo || "").trim() === idGrp;
-        if (alcance === "SEDE") return String(pg.sede) === String(est.sede);
+        if (pg.id_grupo) return String(pg.id_grupo) === String(est.id_grupo);
+        if (pg.alcance === "SEDE") return String(pg.sede) === String(est.sede);
         return true;
       });
     }
@@ -1438,22 +1515,20 @@
       const idEst = document.getElementById("pagoEstSelect").value;
       const est = datos.estudiantes.find(e => String(e.id_estudiante) === String(idEst));
       const grupo = datos.grupos.find(g => String(g.id_grupo) === String(est?.id_grupo)) || {};
-      const extras = obtenerPagosGeneralesAplicables(est, grupo);
+      const extras = obtenerPagosGeneralesAplicables(est);
 
       const moraInfoEl = document.getElementById("infoMoraGrupoDoc");
       if (grupo && grupo.id_grupo) {
-        const rangoTxt = `${grupo.mes_inicio || "Enero"} a ${grupo.mes_fin || "Diciembre"}`;
         if (esMoraActivaGrupo(grupo)) {
-          moraInfoEl.innerHTML = `Período del grupo: <strong>${rangoTxt}</strong> • Mora: <strong style="color:#fbbf24;">Activa (Q${obtenerMontoMoraGrupo(grupo).toFixed(2)} después del día 10 del mes en ciclo ${grupo.ciclo_escolar})</strong>`;
+          moraInfoEl.innerHTML = `Mora del grupo: <strong style="color:#fbbf24;">Activa (Q${obtenerMontoMoraGrupo(grupo).toFixed(2)} después del día 10 del mes en ciclo ${grupo.ciclo_escolar})</strong>`;
         } else {
-          moraInfoEl.innerHTML = `Período del grupo: <strong>${rangoTxt}</strong> • Mora: <strong style="color:var(--muted);">Desactivada</strong>`;
+          moraInfoEl.innerHTML = `Mora del grupo: <strong style="color:var(--muted);">Desactivada</strong>`;
         }
       } else {
         moraInfoEl.innerHTML = "";
       }
 
-      const mesesGrupo = obtenerMesesRangoGrupo(grupo);
-      const todos = ["Inscripción", ...mesesGrupo, ...extras.map(x => x.descripcion)];
+      const todos = [...CONCEPTOS_UNIDADES, ...extras.map(x => x.descripcion), "Solvencia"];
       const cubiertos = datos.pagos
         .filter(p => String(p.id_estudiante) === String(idEst) && ["Pagado", "En revisión"].includes(String(p.estado_pago)))
         .map(p => String(p.mes_correspondiente));
@@ -1461,25 +1536,23 @@
       const pendientes = todos.filter(c => !cubiertos.includes(c));
       const box = document.getElementById("listaConceptosDocente");
 
-      const mapaPrecios = { Inscripción: aNumeroSeguro(grupo.inscripcion) };
-      const cuotaMes = est && est.cuota_especial !== "" && aNumeroSeguro(est.cuota_especial) > 0
-        ? aNumeroSeguro(est.cuota_especial)
-        : aNumeroSeguro(grupo.mensualidad);
-      mesesGrupo.forEach(m => { mapaPrecios[m] = cuotaMes; });
-      extras.forEach(x => { mapaPrecios[x.descripcion] = aNumeroSeguro(x.monto); });
+      const mapaPrecios = { Inscripción: Number(grupo.inscripcion || 0), Solvencia: Number(grupo.solvencia_final || 0) };
+      const cuotaMes = est && est.cuota_especial !== "" ? Number(est.cuota_especial) : Number(grupo.mensualidad || 0);
+      MESES_ORDEN.forEach(m => { mapaPrecios[m] = cuotaMes; });
+      extras.forEach(x => { mapaPrecios[x.descripcion] = Number(x.monto || 0); });
 
       box.dataset.precios = JSON.stringify(mapaPrecios);
       box.dataset.grupoId = grupo.id_grupo || "";
 
       if (!idEst || !pendientes.length) {
-        box.innerHTML = `<span style="color:#34d399;font-size:0.85rem;">${idEst ? "✓ Sin conceptos pendientes en el período de este grupo." : "Seleccione un estudiante."}</span>`;
+        box.innerHTML = `<span style="color:#34d399;font-size:0.85rem;">${idEst ? "✓ Sin conceptos pendientes en este ciclo." : "Seleccione un estudiante."}</span>`;
         document.getElementById("pagoMonto").value = "0.00";
         evaluarCalculoPagoDoc();
         return;
       }
 
       box.innerHTML = pendientes.map((m, i) => {
-        const precioUnit = aNumeroSeguro(mapaPrecios[m]);
+        const precioUnit = Number(mapaPrecios[m] || 0);
         return `
           <label style="display:flex;align-items:center;gap:0.4rem;color:var(--white);font-size:0.82rem;cursor:pointer;">
             <input type="checkbox" class="chk-concepto-doc" value="${m}" ${i === 0 ? "checked" : ""} onchange="calcularMontoDocente(true)" style="width:auto;" />
@@ -1498,7 +1571,7 @@
 
       const seleccionados = [...document.querySelectorAll(".chk-concepto-doc:checked")].map(c => c.value);
       let base = 0;
-      seleccionados.forEach(c => { base += aNumeroSeguro(precios[c]); });
+      seleccionados.forEach(c => { base += Number(precios[c] || 0); });
       base = Number(base.toFixed(2));
 
       const grupo = datos.grupos.find(g => String(g.id_grupo) === String(box.dataset.grupoId)) || {};
@@ -1530,7 +1603,7 @@
 
       if (base === undefined) {
         base = 0;
-        seleccionados.forEach(c => { base += aNumeroSeguro(precios[c]); });
+        seleccionados.forEach(c => { base += Number(precios[c] || 0); });
         base = Number(base.toFixed(2));
         const grupo = datos.grupos.find(g => String(g.id_grupo) === String(box.dataset.grupoId)) || {};
         const ciclo = document.getElementById("selectCicloGlobal").value;
@@ -1539,9 +1612,9 @@
         totalRequerido = Number((base + moraTotal).toFixed(2));
       }
 
-      const m1 = aNumeroSeguro(document.getElementById("pagoMonto").value);
+      const m1 = Number(document.getElementById("pagoMonto").value || 0);
       const cant = document.getElementById("pagoCantBoletas").value;
-      const m2 = cant === "2" ? aNumeroSeguro(document.getElementById("pagoMonto2").value) : 0;
+      const m2 = cant === "2" ? Number(document.getElementById("pagoMonto2").value || 0) : 0;
       const ingresado = Number((m1 + m2).toFixed(2));
 
       document.getElementById("calcBaseDoc").textContent = `Q${base.toFixed(2)}`;
@@ -1586,12 +1659,12 @@
 
       const cantBoletas = document.getElementById("pagoCantBoletas").value;
       const numBoleta1 = String(document.getElementById("pagoNumBoleta").value || "").trim();
-      const monto1 = aNumeroSeguro(document.getElementById("pagoMonto").value);
+      const monto1 = Number(document.getElementById("pagoMonto").value || 0);
       if (!validarNumeroBoletaMin8(numBoleta1)) return;
 
       if (cantBoletas === "2") {
         const numBoleta2 = String(document.getElementById("pagoNumBoleta2").value || "").trim();
-        const monto2 = aNumeroSeguro(document.getElementById("pagoMonto2").value);
+        const monto2 = Number(document.getElementById("pagoMonto2").value || 0);
         if (!validarNumeroBoletaMin8(numBoleta2)) return;
         if (monto2 <= 0) {
           alert("Pago incompleto: Ingrese un monto válido para la segunda boleta.");
@@ -1622,7 +1695,7 @@
         if (cantBoletas === "2") {
           boletasPayload.push({
             numero_boleta: String(document.getElementById("pagoNumBoleta2").value || "").trim(),
-            monto: aNumeroSeguro(document.getElementById("pagoMonto2").value),
+            monto: Number(document.getElementById("pagoMonto2").value || 0),
             archivoBase64: archivoBase64_2,
             nombreArchivo: nombreArchivo2
           });
@@ -1672,7 +1745,7 @@
 
       document.getElementById("tbodyNotas").innerHTML = lista.map(est => {
         const n = datos.notas.find(x => x.id_estudiante === est.id_estudiante) || {};
-        const p = aNumeroSeguro(n.promedio);
+        const p = Number(n.promedio || 0);
         const cls = p >= 60 ? "nota-aprobada" : "nota-reprobada";
         return `<tr>
           <td>${est.codigo_estudiante}</td><td>${est.nombre_completo}</td><td><small>${est.nombre_grupo}</small></td>
@@ -1702,13 +1775,7 @@
       if (boxPg) {
         if (datos.pagosGenerales && datos.pagosGenerales.length) {
           boxPg.innerHTML = `<strong style="color:var(--cyan);">Pagos extra activos en el ciclo:</strong> ` +
-            datos.pagosGenerales.map(pg => {
-              const alc = String(pg.alcance || "TODOS").toUpperCase();
-              const destino = alc === "GRUPO"
-                ? `Grupo: ${pg.nombre_grupo || pg.id_grupo}`
-                : (alc === "SEDE" ? `Sede: ${pg.sede}` : "Todos los grupos");
-              return `<span class="badge badge-rol" style="margin-right:0.35rem;margin-bottom:0.2rem;">${pg.descripcion} (Q${aNumeroSeguro(pg.monto).toFixed(2)}) — ${destino}</span>`;
-            }).join("");
+            datos.pagosGenerales.map(pg => `<span class="badge badge-rol" style="margin-right:0.35rem;">${pg.descripcion} (Q${Number(pg.monto || 0).toFixed(2)})</span>`).join("");
         } else {
           boxPg.innerHTML = `<span style="color:var(--muted);">Sin pagos extra registrados en este ciclo.</span>`;
         }
@@ -1729,7 +1796,7 @@
           <td>${g.dias}<br><small style="color:var(--muted);">${g.horario}</small></td>
           <td>${moraBadge}</td>
           <td><span class="badge badge-rol">${alumnosGrupo.length} activos</span> <span class="badge badge-green">${solventes} solventes</span></td>
-          <td>Insc: Q${aNumeroSeguro(g.inscripcion).toFixed(2)}<br><small>Mens: Q${aNumeroSeguro(g.mensualidad).toFixed(2)}</small></td>
+          <td>Insc: Q${Number(g.inscripcion).toFixed(2)}<br><small>Mens: Q${Number(g.mensualidad).toFixed(2)} • Solv: Q${Number(g.solvencia_final || 0).toFixed(2)}</small></td>
           <td>${g.mes_inicio} a ${g.mes_fin}</td>
           <td><button class="btn btn-cyan btn-sm" onclick='descargarListadoGrupo("${g.id_grupo}")'>📥 Listado</button></td>
         </tr>`;
@@ -1778,6 +1845,34 @@
       a.download = `Listado_${grp.curso}_${grp.nombre_grupo}_${grp.ciclo_escolar}.csv`.replace(/\s+/g, "_");
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function enviarWhatsAppEstudiante(idEstudiante, rolRemitente = "Docente") {
+      const est = (datos.estudiantes || []).find(e => String(e.id_estudiante) === String(idEstudiante));
+      if (!est) {
+        alert("No se encontró la información del estudiante.");
+        return;
+      }
+
+      const telRaw = est.telefono_encargado || est.telefono_estudiante || "";
+      const telLimpio = String(telRaw).replace(/\D/g, "");
+      if (!telLimpio) {
+        alert("Este estudiante no tiene un número de teléfono registrado.");
+        return;
+      }
+
+      const telConCodigo = telLimpio.startsWith("502") && telLimpio.length > 8
+        ? telLimpio
+        : `502${telLimpio}`;
+
+      const nombreRemitente = (sesion && (sesion.nombre || sesion.usuario))
+        ? (sesion.nombre || sesion.usuario)
+        : (rolRemitente === "Director" ? "Dirección" : "Docente");
+
+      const sedeTxt = est.sede ? `sede ${est.sede}` : "la academia";
+      const mensaje = `Buenos días ${est.nombre_completo}, le saluda ${nombreRemitente}, ${rolRemitente.toLowerCase()} de la academia COMPURED y Compucenter (${sedeTxt}), con el motivo de dar seguimiento académico y administrativo.`;
+
+      window.open(`https://wa.me/${telConCodigo}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener");
     }
   </script>
 </body>

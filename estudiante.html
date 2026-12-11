@@ -314,56 +314,6 @@
       cargarDatos(true);
     }
 
-    function aNumeroSeguro(val) {
-      if (val === null || val === undefined || val === "") return 0;
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      const limpio = String(val).trim().replace(/[^0-9.,-]/g, "").replace(",", ".");
-      const n = Number(limpio);
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function obtenerMesesRangoGrupo(grupo) {
-      if (!grupo) return [...MESES_ORDEN];
-      const inicio = String(grupo.mes_inicio || grupo.mes_inicio_grupo || "").trim();
-      const fin = String(grupo.mes_fin || grupo.mes_fin_grupo || "").trim();
-      const idxIni = MESES_ORDEN.findIndex(m => m.toLowerCase() === inicio.toLowerCase());
-      const idxFin = MESES_ORDEN.findIndex(m => m.toLowerCase() === fin.toLowerCase());
-      if (idxIni === -1 || idxFin === -1) return [...MESES_ORDEN];
-      if (idxIni <= idxFin) return MESES_ORDEN.slice(idxIni, idxFin + 1);
-      return [
-        ...MESES_ORDEN.slice(idxIni),
-        ...MESES_ORDEN.slice(0, idxFin + 1)
-      ];
-    }
-
-    function obtenerDocenteRespaldo(est, grupo) {
-      if (typeof obtenerNombreDocenteAsignado === "function") {
-        const res = obtenerNombreDocenteAsignado(est, grupo);
-        if (res) return res;
-      }
-      if (grupo && grupo.nombre_docente) return grupo.nombre_docente;
-      const sedeTarget = est?.sede || sesion?.sede;
-      const doc = (datos.usuarios || []).find(u =>
-        String(u.rol || "").toLowerCase() === "docente" &&
-        (!sedeTarget || String(u.sede) === String(sedeTarget))
-      );
-      return doc?.nombre_completo || doc?.nombre || "Docente de Sede";
-    }
-
-    function obtenerPagosGeneralesAplicablesEst(est, grupo = null) {
-      if (!est || !Array.isArray(datos.pagosGenerales)) return [];
-      const cicloActual = String(document.getElementById("selectCicloGlobal").value || est.ciclo_escolar || "");
-      const idGrp = String(est.id_grupo || (grupo && grupo.id_grupo) || "").trim();
-      return datos.pagosGenerales.filter(pg => {
-        const mismoCiclo = !pg.ciclo_escolar || String(pg.ciclo_escolar) === cicloActual;
-        if (!mismoCiclo) return false;
-        const alcance = String(pg.alcance || "TODOS").trim().toUpperCase();
-        if (alcance === "GRUPO") return Boolean(idGrp) && String(pg.id_grupo || "").trim() === idGrp;
-        if (alcance === "SEDE") return String(pg.sede) === String(est.sede);
-        return true;
-      });
-    }
-
     async function cargarDatos(esCargaInicial = false) {
       try {
         const sel = document.getElementById("selectCicloGlobal");
@@ -420,13 +370,11 @@
       document.getElementById("fichaNombre").textContent = est?.nombre_completo || sesion.nombre;
       document.getElementById("fichaCurso").textContent = est?.curso || "-";
       document.getElementById("fichaGrupo").textContent = est?.nombre_grupo || "-";
-      document.getElementById("fichaDocente").textContent = obtenerDocenteRespaldo(est, grupo);
+      document.getElementById("fichaDocente").textContent = obtenerNombreDocenteAsignado(est, grupo);
       document.getElementById("fichaSedeAldea").textContent = `${est?.sede || sesion.sede}${est?.aldea_sector ? ` (${est.aldea_sector})` : ""}`;
       document.getElementById("fichaEstado").textContent = est?.estado || "Activo";
 
-      const cuotaMes = (est && est.cuota_especial !== "" && aNumeroSeguro(est.cuota_especial) > 0)
-        ? aNumeroSeguro(est.cuota_especial)
-        : aNumeroSeguro(grupo?.mensualidad);
+      const cuotaMes = (est && est.cuota_especial !== "") ? Number(est.cuota_especial) : Number(grupo?.mensualidad || 0);
       document.getElementById("fichaMensualidad").textContent = `Q${cuotaMes.toFixed(2)}`;
 
       if (grupo && esMoraActivaGrupo(grupo)) {
@@ -438,12 +386,17 @@
       const sol = est?.solvencia || { solvente: true, pendientes: [], deudaTotal: 0 };
       document.getElementById("fichaSolvencia").innerHTML = sol.solvente
         ? `<span class="badge badge-green">Solvente</span>`
-        : `<span class="badge badge-red">Pendiente (Q${aNumeroSeguro(sol.deudaTotal).toFixed(2)})</span>`;
+        : `<span class="badge badge-red">Pendiente (Q${Number(sol.deudaTotal || 0).toFixed(2)})</span>`;
       document.getElementById("fichaPendientes").textContent = sol.pendientes.length ? sol.pendientes.join(", ") : "Ninguno";
 
-      const extras = obtenerPagosGeneralesAplicablesEst(est, grupo);
+      const cicloActual = document.getElementById("selectCicloGlobal").value;
+      const extras = (datos.pagosGenerales || []).filter(pg => {
+        const mismoCiclo = !pg.ciclo_escolar || String(pg.ciclo_escolar) === String(cicloActual);
+        const aplica = pg.alcance === "SEDE" ? String(pg.sede) === String(est?.sede || sesion.sede) : true;
+        return mismoCiclo && aplica;
+      });
       document.getElementById("fichaPagosExtra").innerHTML = extras.length
-        ? `<strong>Pagos extra del ciclo:</strong> ${extras.map(x => `${x.descripcion} (Q${aNumeroSeguro(x.monto).toFixed(2)})`).join(" • ")}`
+        ? `<strong>Pagos extra del ciclo:</strong> ${extras.map(x => `${x.descripcion} (Q${Number(x.monto || 0).toFixed(2)})`).join(" • ")}`
         : "";
     }
 
@@ -456,7 +409,7 @@
         ? misPagos.slice().reverse().map(p => `
           <tr>
             <td>${p.mes_correspondiente}</td>
-            <td>Q${aNumeroSeguro(p.monto).toFixed(2)}</td>
+            <td>Q${Number(p.monto || 0).toFixed(2)}</td>
             <td>#${p.numero_boleta}</td>
             <td>${String(p.fecha_deposito || "").slice(0, 10)}${p.hora_deposito ? `<br><small style="color:var(--cyan);">${p.hora_deposito}</small>` : ""}</td>
             <td><span class="badge badge-rol">${p.estado_pago}</span></td>
@@ -479,14 +432,12 @@
         const faltantes = reqs.filter(r => !aprobados.includes(r));
         const habilitada = faltantes.length === 0;
         const valNota = n[`unidad_${u}`];
-        const tieneNota = valNota !== undefined && valNota !== null && String(valNota).trim() !== "";
-        const numNota = tieneNota ? aNumeroSeguro(valNota) : null;
 
         return `
           <div class="card" style="padding:1rem;">
             <h4 style="color:var(--cyan);margin-bottom:0.5rem;">Unidad ${u}</h4>
             ${habilitada
-              ? `<p style="font-size:1.35rem;font-weight:bold;color:${tieneNota && numNota >= 60 ? "#34d399" : "#f87171"};">${tieneNota ? numNota : "Pendiente"}</p>`
+              ? `<p style="font-size:1.35rem;font-weight:bold;color:${Number(valNota || 0) >= 60 ? "#34d399" : "#f87171"};">${valNota ?? "Pendiente"}</p>`
               : `<div class="nota-bloqueada"><strong>Calificación bloqueada por solvencia.</strong><br>Requisitos pendientes: ${faltantes.join(", ")}</div>`}
           </div>
         `;
@@ -496,6 +447,7 @@
     function abrirModalPagoEst() {
       const est = obtenerMiEstudiante();
       const grupo = est ? (datos.grupos || []).find(g => String(g.id_grupo) === String(est.id_grupo)) : null;
+      const cicloActual = document.getElementById("selectCicloGlobal").value;
 
       document.querySelector("#modalPagoEst form").reset();
       llenarSelectoresHora12("estHoraH", "estHoraM", "estHoraS", "estHoraAP");
@@ -508,33 +460,35 @@
         moraEl.innerHTML = `Mora de su grupo: <strong style="color:var(--muted);">Desactivada</strong>`;
       }
 
-      const extras = obtenerPagosGeneralesAplicablesEst(est, grupo);
-      const mesesGrupo = obtenerMesesRangoGrupo(grupo);
-      const todos = ["Inscripción", ...mesesGrupo, ...extras.map(x => x.descripcion)];
+      const extras = (datos.pagosGenerales || []).filter(pg => {
+        const mismoCiclo = !pg.ciclo_escolar || String(pg.ciclo_escolar) === String(cicloActual);
+        const aplica = pg.alcance === "SEDE" ? String(pg.sede) === String(est?.sede || sesion.sede) : true;
+        return mismoCiclo && aplica;
+      });
+
+      const todos = ["Inscripción", ...MESES_ORDEN, ...extras.map(x => x.descripcion)];
       const cubiertos = (datos.pagos || [])
         .filter(p => (!est || String(p.id_estudiante) === String(est.id_estudiante)) && ["Pagado", "En revisión"].includes(String(p.estado_pago)))
         .map(p => String(p.mes_correspondiente));
       const pendientes = todos.filter(c => !cubiertos.includes(c));
 
-      const precios = { Inscripción: aNumeroSeguro(grupo?.inscripcion) };
-      const cuotaMes = (est && est.cuota_especial !== "" && aNumeroSeguro(est.cuota_especial) > 0)
-        ? aNumeroSeguro(est.cuota_especial)
-        : aNumeroSeguro(grupo?.mensualidad);
-      mesesGrupo.forEach(m => { precios[m] = cuotaMes; });
-      extras.forEach(x => { precios[x.descripcion] = aNumeroSeguro(x.monto); });
+      const precios = { Inscripción: Number(grupo?.inscripcion || 0) };
+      const cuotaMes = (est && est.cuota_especial !== "") ? Number(est.cuota_especial) : Number(grupo?.mensualidad || 0);
+      MESES_ORDEN.forEach(m => { precios[m] = cuotaMes; });
+      extras.forEach(x => { precios[x.descripcion] = Number(x.monto || 0); });
 
       const box = document.getElementById("estListaConceptos");
       box.dataset.precios = JSON.stringify(precios);
 
       if (!pendientes.length) {
-        box.innerHTML = `<span style="color:#34d399;font-size:0.84rem;">✓ No tiene conceptos pendientes en el período de su grupo.</span>`;
+        box.innerHTML = `<span style="color:#34d399;font-size:0.84rem;">✓ No tiene conceptos pendientes en este ciclo.</span>`;
         document.getElementById("estPagoMonto").value = "0.00";
         evaluarCalculoPagoEst();
       } else {
         box.innerHTML = pendientes.map((m, idx) => `
           <label style="display:flex;align-items:center;gap:0.35rem;color:var(--white);font-size:0.82rem;cursor:pointer;">
             <input type="checkbox" class="chk-concepto-est" value="${m}" ${idx === 0 ? "checked" : ""} onchange="calcularMontoEst(true)" style="width:auto;" />
-            <span>${m} <small style="color:var(--muted);">(Q${aNumeroSeguro(precios[m]).toFixed(2)})</small></span>
+            <span>${m} <small style="color:var(--muted);">(Q${Number(precios[m] || 0).toFixed(2)})</small></span>
           </label>
         `).join("");
         calcularMontoEst(true);
@@ -552,7 +506,7 @@
 
       const sel = [...document.querySelectorAll(".chk-concepto-est:checked")].map(c => c.value);
       let base = 0;
-      sel.forEach(c => { base += aNumeroSeguro(precios[c]); });
+      sel.forEach(c => { base += Number(precios[c] || 0); });
       base = Number(base.toFixed(2));
 
       const ciclo = document.getElementById("selectCicloGlobal").value;
@@ -581,7 +535,7 @@
 
       if (base === undefined) {
         base = 0;
-        sel.forEach(c => { base += aNumeroSeguro(precios[c]); });
+        sel.forEach(c => { base += Number(precios[c] || 0); });
         base = Number(base.toFixed(2));
         const ciclo = document.getElementById("selectCicloGlobal").value;
         const fechaRef = document.getElementById("estPagoFecha").value || obtenerFechaLocalISO();
@@ -589,14 +543,14 @@
         totalRequerido = Number((base + moraTotal).toFixed(2));
       }
 
-      const ingresado = aNumeroSeguro(document.getElementById("estPagoMonto").value);
+      const ingresado = Number(document.getElementById("estPagoMonto").value || 0);
       document.getElementById("calcBaseEst").textContent = `Q${base.toFixed(2)}`;
       document.getElementById("calcMoraEst").textContent = `Q${moraTotal.toFixed(2)}`;
       document.getElementById("calcTotalEst").textContent = `Q${totalRequerido.toFixed(2)}`;
       document.getElementById("calcIngresadoEst").textContent = `Q${ingresado.toFixed(2)}`;
 
       const statusEl = document.getElementById("estadoValidacionPagoEst");
-      const docenteNombre = obtenerDocenteRespaldo(est, grupo);
+      const docenteNombre = obtenerNombreDocenteAsignado(est, grupo);
 
       if (!sel.length) {
         statusEl.innerHTML = `
@@ -652,7 +606,7 @@
           numero_boleta: numBoleta,
           fecha_deposito: document.getElementById("estPagoFecha").value,
           hora_deposito: horaSeleccionada,
-          monto: aNumeroSeguro(document.getElementById("estPagoMonto").value),
+          monto: Number(document.getElementById("estPagoMonto").value || 0),
           archivoBase64,
           nombreArchivo
         });
